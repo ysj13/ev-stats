@@ -1,0 +1,15 @@
+# 로컬 개발용 PostgreSQL
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: evstats
+      POSTGRES_USER: evstats
+      POSTGRES_PASSWORD: evstats
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

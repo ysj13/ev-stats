@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: ev-stats
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/evstats}
+    username: ${DB_USERNAME:evstats}
+    password: ${DB_PASSWORD:evstats}
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
