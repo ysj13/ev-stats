@@ -52,7 +52,7 @@
 - [ ] 이용허락범위, 출처 표시 방식 — [미정] 포털에서 확인 필요
 - [x] 일일 호출 한도: **오퍼레이션별 1,000회** (현재 계정, 포털 확인). 운영계정 전환 시 증가 여부는 미확인
 - [x] 변경분 조회: `getChargerStatus`의 `period`(분, 최소 1 / 최대 10 / 기본 5)
-- [x] 페이지당 최대 건수: `numOfRows` 최대 9999
+- [x] 페이지당 최대 건수: `numOfRows` 최대 9999 (활용가이드에 명시, 9999건 요청 실제 동작 확인). 9999 초과 요청 시 동작은 미확인 → 항상 9999 이하로 요청
 - [x] 상태 갱신 시각: `statUpdDt` (`yyyyMMddHHmmss`, KST로 보임)
 - [x] 기본 정보 / 상태 분리: `getChargerInfo` / `getChargerStatus`
 
@@ -63,6 +63,10 @@
 - 빈 값은 `""`(빈 문자열)로 옴. JSON 값 앞 공백 없음 (문서 예제의 공백은 오타)
 - `stat` 코드: 공통코드 표 기준 0 알수없음, 1 통신이상, 2 충전대기, 3 충전중, 4 운영중지, 5 점검중, 6 예약중, 9 상태미확인. **새 코드가 추가될 수 있으므로 DB 제약으로 막지 않는다**
 - 응답 명세에 없는 필드 `maker`(제조사), `powerType`(빈 값인 경우 있음)가 실제 응답에 있음
+- 결과 0건 응답: `{"items":{"item":[]},"resultCode":"00","totalCount":0,"pageNo":1,"numOfRows":0}` → `item`은 빈 배열
+- 응답의 `numOfRows`는 요청값이 아니라 **실제 반환 건수**로 보임 (`numOfRows=1` 요청 → 10건·`numOfRows:10`, 0건 → `numOfRows:0`)
+- 오류 응답은 정상 응답과 구조가 다름: `{"OpenAPI_ServiceResponse":{"cmmMsgHeader":{"errMsg","returnAuthMsg","returnReasonCode"}}}`. 관측된 코드: `20`(`SERVICE_KEY_IS_NULL`), `05`(`SERVICETIMEOUT_ERROR`, 일시적 장애)
+- `https` 호출은 `SERVICETIMEOUT_ERROR`/약 30초 지연으로 실패, `http`는 정상 (2026-12-01, 1회 관측)
 - 측정값 (2026-12-01 새벽 1회씩, 시간대에 따라 달라질 수 있음)
   - 서울 `getChargerInfo` totalCount **76,646건** → 9999건씩 **8페이지**. 9999건 1페이지 = 약 8.2MB, 약 1초
   - 서울 `getChargerStatus` `period=5` totalCount 1,176~1,180건 → `numOfRows=9999`면 1회 1페이지
