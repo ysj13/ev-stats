@@ -1,7 +1,10 @@
 # 로컬 개발용 PostgreSQL
+name: ev-stats
+
 services:
   postgres:
     image: postgres:16
+    restart: unless-stopped
     environment:
       POSTGRES_DB: evstats
       POSTGRES_USER: evstats
