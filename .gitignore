@@ -20,3 +20,6 @@ application-local.yml
 # Frontend
 node_modules/
 .next/
+
+# API 응답 샘플 (로컬 분석용)
+docs/api/*.json
